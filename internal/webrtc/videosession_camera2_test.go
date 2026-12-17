@@ -69,7 +69,10 @@ func TestWantsSecondCamera(t *testing.T) {
 
 	cfg := rtspConfig("rtsp://cam/video2")
 	cfg.Format = "rtpjpeg"
-	assert.False(t, wantsSecondCamera(cfg, two), "a second camera is an rtsp source's only")
+	assert.False(t, wantsSecondCamera(cfg, two), "rtpjpeg names its second camera by port, not URL")
+	cfg.RTPInPort2 = 5018
+	assert.True(t, wantsSecondCamera(cfg, two))
+	assert.False(t, wantsSecondCamera(cfg, sdpWith("video", "audio")))
 }
 
 func TestSecondCameraConfig(t *testing.T) {
@@ -81,6 +84,11 @@ func TestSecondCameraConfig(t *testing.T) {
 	assert.Equal(t, "rtsp://cam/video2", got.RTSPURL)
 	assert.Equal(t, "", got.AudioSource, "the microphone rides on the first pipeline")
 	assert.Equal(t, "rtsp://cam/video1", cfg.RTSPURL, "the caller's config is untouched")
+
+	cfg.Format, cfg.RTPInPort, cfg.RTPInPort2 = "rtpjpeg", 5008, 5018
+	got = secondCameraConfig(cfg)
+	assert.Equal(t, 5018, got.RTPInPort, "the second pipeline listens on the second feeder's port")
+	assert.Equal(t, 5008, cfg.RTPInPort)
 }
 
 // freeUDPPort returns a loopback port nothing is bound to right now.

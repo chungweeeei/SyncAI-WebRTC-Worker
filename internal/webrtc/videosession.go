@@ -315,10 +315,12 @@ func DeleteVideoSession(sessionID string) error {
 }
 
 // wantsSecondCamera reports whether a session should send the second camera:
-// one is configured (an "rtsp" source with RTSPURL2) and the client's offer
-// has a second video m-line to receive it on.
+// one is configured (an "rtsp" source with RTSPURL2, or an "rtpjpeg" one with
+// RTPInPort2) and the client's offer has a second video m-line to receive it on.
 func wantsSecondCamera(cfg config.VideoConfig, offerSDP string) bool {
-	if !strings.EqualFold(cfg.Format, "rtsp") || cfg.RTSPURL2 == "" {
+	rtsp := strings.EqualFold(cfg.Format, "rtsp") && cfg.RTSPURL2 != ""
+	rtpjpeg := strings.EqualFold(cfg.Format, "rtpjpeg") && cfg.RTPInPort2 > 0
+	if !rtsp && !rtpjpeg {
 		return false
 	}
 	return countVideoMLines(offerSDP) >= 2
@@ -349,9 +351,11 @@ func countVideoMLines(offerSDP string) int {
 }
 
 // secondCameraConfig is the first camera's configuration pointed at the
-// second stream, with no microphone branch.
+// second stream (its URL or its RTP port, whichever the format reads), with
+// no microphone branch.
 func secondCameraConfig(cfg config.VideoConfig) config.VideoConfig {
 	cfg.RTSPURL = cfg.RTSPURL2
+	cfg.RTPInPort = cfg.RTPInPort2
 	cfg.AudioSource = ""
 	return cfg
 }

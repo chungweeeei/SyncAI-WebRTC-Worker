@@ -193,6 +193,12 @@ func TestNewGStreamerConfig_RTPInPort(t *testing.T) {
 
 	os.Setenv("VIDEO_RTP_IN_PORT", "0")
 	assert.Equal(t, 5008, NewGStreamerConfig().VideoConfig.RTPInPort)
+
+	os.Unsetenv("VIDEO_RTP_IN_PORT_2")
+	assert.Equal(t, 0, NewGStreamerConfig().VideoConfig.RTPInPort2, "one camera unless a second is named")
+	os.Setenv("VIDEO_RTP_IN_PORT_2", "5018")
+	defer os.Unsetenv("VIDEO_RTP_IN_PORT_2")
+	assert.Equal(t, 5018, NewGStreamerConfig().VideoConfig.RTPInPort2)
 }
 
 func TestNewGStreamerConfig_RTSP(t *testing.T) {

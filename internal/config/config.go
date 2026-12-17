@@ -103,6 +103,11 @@ type VideoConfig struct {
 	// It must match the feeder's rtp_port parameter.
 	RTPInPort int
 
+	// RTPInPort2 is a second camera for the "rtpjpeg" branch -- the M20's
+	// rear one, from its own camera feeder node -- sent like RTSPURL2. 0, the
+	// default, is one camera.
+	RTPInPort2 int
+
 	// RTSPURL is the stream the "rtsp" branch plays, e.g.
 	// rtsp://10.21.31.103:8554/video1 on the M20. No default: a URL names one
 	// camera on one robot, and a guessed one would be a black view that
@@ -235,9 +240,11 @@ func NewGStreamerConfig() *GStreamerConfig {
 			Device:    getEnv("VIDEO_DEVICE", "/dev/syncai/camera0"),
 			Format:    getEnv("VIDEO_FORMAT", "mjpeg"),
 			RTPInPort: getEnvInt("VIDEO_RTP_IN_PORT", 5008),
-			RTSPURL:   getEnv("VIDEO_RTSP_URL", ""),
-			RTSPURL2:  getEnv("VIDEO_RTSP_URL_2", ""),
-			RTSPCodec: getEnv("VIDEO_RTSP_CODEC", "h265"),
+			// No default port: one camera unless a second is named.
+			RTPInPort2: getEnvInt("VIDEO_RTP_IN_PORT_2", 0),
+			RTSPURL:    getEnv("VIDEO_RTSP_URL", ""),
+			RTSPURL2:   getEnv("VIDEO_RTSP_URL_2", ""),
+			RTSPCodec:  getEnv("VIDEO_RTSP_CODEC", "h265"),
 			// AllowZero: 0 is a valid jitter buffer (none) on a link that
 			// never reorders.
 			RTSPLatency: getEnvIntAllowZero("VIDEO_RTSP_LATENCY_MS", 50),
