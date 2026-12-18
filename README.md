@@ -88,6 +88,7 @@ Configure via environment variables or `.env` file:
 | `VIDEO_RTP_IN_PORT` | Port the `rtpjpeg` branch listens on (127.0.0.1); must match the feeder's `rtp_port` | `5008` |
 | `VIDEO_RTSP_URL` | Stream the `rtsp` branch plays (e.g. `rtsp://10.21.31.103:8554/video1` on the M20); required by `rtsp` | |
 | `VIDEO_RTSP_URL_2` | A second camera for `rtsp`, sent as a second video track to a client that offers a second video m-line (see below) | |
+| `VIDEO_RTP_IN_PORT_2` | A second camera for `rtpjpeg`: the port its feeder sends to, sent like `VIDEO_RTSP_URL_2` | |
 | `VIDEO_RTP_PORT_2` | Port the second camera's pipeline sends its RTP to | `5010` |
 | `VIDEO_RTSP_CODEC` | What the RTSP stream carries: `h265` or `h264` | `h265` |
 | `VIDEO_RTSP_LATENCY_MS` | `rtspsrc` jitter buffer in ms (its own default is 2000) | `50` |
@@ -154,6 +155,10 @@ nvv4l2decoder`, and everything from `nvvidconv` on is the same as `mjpeg`.
   (the `video pipeline:` line before it names the URL).
 
 #### Both cameras in one session (`VIDEO_RTSP_URL_2`)
+
+`VIDEO_RTP_IN_PORT_2` does the same for `rtpjpeg` — the M20 with one camera
+feeder node per camera (front on 5008, rear on 5018) — with everything below
+holding for it, the second pipeline listening on that port.
 
 With `VIDEO_RTSP_URL_2` set, a video session sends the second camera as a
 **second H.264 track on the same peer connection** — one ICE/DTLS handshake,
